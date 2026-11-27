@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CT81.A5.Klezmer — a lament by candlelight</title>
+<style>
+  :root { --bg: rgba(22,19,16,.86); --fg: #ece6da; --mute: #a89f90; --line: #4a4136; --acc: #e0b25a; }
+  html, body { margin: 0; height: 100%; background: #24201b; color: var(--fg); font: 13px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; overflow: hidden; }
+  #view { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+  a { color: var(--acc); }
+  #panel { position: fixed; top: 0; right: 0; bottom: 0; width: 300px; background: var(--bg); border-left: 1px solid var(--line); overflow-y: auto; padding: 10px 12px 40px; box-sizing: border-box; z-index: 5; }
+  body.nopanel #panel { display: none; }
+  #panel h1 { font-size: 15px; margin: 0 0 2px; padding-right: 30px; }
+  #panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--mute); margin: 14px 0 6px; border-top: 1px solid var(--line); padding-top: 8px; }
+  #panel .sub { color: var(--mute); font-size: 11.5px; }
+  .row { display: flex; gap: 6px; align-items: center; margin: 5px 0; flex-wrap: wrap; }
+  .row label { color: var(--mute); }
+  button, select { background: #2c2620; color: var(--fg); border: 1px solid #5a4f42; border-radius: 4px; padding: 4px 8px; font: inherit; }
+  button:hover { background: #3a3229; } button.on { background: #6b4a16; border-color: var(--acc); }
+  button.rec.on { background: #8a1f1f; border-color: #ff6a6a; }
+  input[type=range] { flex: 1; min-width: 90px; }
+  .grow { flex: 1; }
+  .kbd { display: inline-block; border: 1px solid #5a4f42; border-radius: 3px; padding: 0 4px; font-size: 11px; color: var(--mute); }
+  #phases, #medley { font-size: 12px; }
+  #phases div, #medley div { padding: 1px 6px; border-left: 3px solid transparent; color: var(--mute); cursor: pointer; }
+  #phases div:hover, #medley div:hover { background: rgba(255,255,255,.05); }
+  #phases div.now, #medley div.now { border-left-color: var(--acc); color: #fff; }
+  #medley .tm, #phases .tm { float: right; font-variant-numeric: tabular-nums; }
+  #bar { height: 4px; background: #3a3229; border-radius: 2px; margin: 4px 0; overflow: hidden; } #bar i { display: block; height: 100%; width: 0; background: var(--acc); }
+  #menuBtn { position: fixed; top: 8px; right: 8px; z-index: 7; width: 34px; height: 34px; border-radius: 17px; padding: 0; font-size: 16px; background: rgba(44,38,32,.85); }
+  body:not(.nopanel) #menuBtn { right: 308px; }
+  @media (max-width: 640px) { body:not(.nopanel) #menuBtn { right: 8px; top: 8px; z-index: 8; } #panel { width: min(300px, 86vw); padding-top: 48px; } }
+  #hud { position: fixed; left: 10px; top: 8px; z-index: 3; pointer-events: none; text-shadow: 0 1px 3px #000; display: none; }
+  body.hud #hud { display: block; }
+  #hud .big { font-size: 15px; font-weight: 600; } #hud .t { font-variant-numeric: tabular-nums; color: #ddd; }
+  #notice { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); z-index: 4; background: rgba(20,17,14,.78); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; text-align: center; pointer-events: none; max-width: calc(100vw - 30px); box-sizing: border-box; }
+  #notice div { margin: 2px 0; }
+  #notice .snd { color: #ffe2a8; font-weight: 600; }
+  body.soundon #notice .snd, body.moved #notice .mv { display: none; }
+  body.soundon.moved #notice { display: none; }
+  body.recording #notice { display: none; }
+  #disclaimer { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 6; background: rgba(120,60,20,.86); border: 1px solid #e0a060; border-radius: 5px; padding: 4px 10px; font-size: 12px; max-width: min(56vw, 640px); }
+  body.nodisc #disclaimer { display: none; }
+  @media (max-width: 1300px) { body:not(.nopanel) #disclaimer { left: 10px; transform: none; max-width: calc(100vw - 380px); } }
+  @media (max-width: 900px) { body.nopanel #disclaimer { max-width: calc(100vw - 70px); left: 10px; transform: none; } }
+  #disclaimer a { color: #ffe0b0; }
+  #disclaimer button { padding: 0 6px; margin-left: 6px; font-size: 11px; }
+  #copy { position: fixed; right: 8px; bottom: 4px; font-size: 10.5px; color: rgba(236,230,218,.6); z-index: 3; }
+  body:not(.nopanel) #copy { right: 308px; }
+  @media (max-width: 640px) { body:not(.nopanel) #copy { right: 8px; } }
+  #toast { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); background: #2c2620; border: 1px solid var(--acc); padding: 8px 14px; border-radius: 6px; z-index: 9; display: none; max-width: 70vw; }
+  #toast.on { display: block; }
+  #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10; background: #24201b; color: var(--mute); font-size: 15px; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading">Tuning the violin… (building the street, the dolls and the laments)</div>
+
+<div id="hud"><div class="big" id="hudTitle">—</div><div class="t" id="hudLine">—</div></div>
+
+<div id="notice">
+  <div class="snd">🔈 Tap or click the picture to turn the sound on</div>
+  <div class="mv">Drag with the mouse or one finger to turn round her · scroll the wheel or pinch to get closer</div>
+</div>
+
+<div id="disclaimer">⚠ Open issues: all twelve pieces (laments and dances) are new melodies written in the klezmer manner, not traditional tunes, on a synthesized violin; nobody has listened to them yet. <a href="ISSUES.html" target="_blank">Issue report</a><button id="disx" title="Hide this notice">×</button></div>
+
+<button id="menuBtn" title="Show / hide the controls (H)">☰</button>
+
+<div id="panel">
+  <h1>CT81.A5.Klezmer</h1>
+  <div class="sub">A5, in mourning, under the moon and stars: a grieving woman of the shtetl (CT78's doll), a torn black ribbon on her breast, plays twelve short pieces, mostly laments with a few fast dances, by the light of candles in a window, while seven children grieve with candles on doorsteps and at open windows of a long street. She looks down, looks up, raises the violin, plays about 3 minutes, lowers it, looks down; 3 s later it starts again. Label <b>F</b> (art).</div>
+
+  <h2>Play</h2>
+  <div class="row"><button id="play" class="grow" title="Space">❚❚ Pause</button><button id="restart" title="R">↺ From the start</button></div>
+  <div id="bar"><i></i></div>
+  <div id="phases"></div>
+  <div class="sub" style="margin-top:6px">The laments (click to jump):</div>
+  <div id="medley"></div>
+
+  <h2>Sound</h2>
+  <div class="row"><button id="mute" title="M">🔊 Sound on</button><label for="vol">Volume</label><input type="range" id="vol" min="0" max="1" step="0.01" value="0.8"></div>
+  <div class="sub" id="sndInfo">Synthesizing the violin…</div>
+
+  <h2>Camera</h2>
+  <div class="row"><button id="orbit" class="on" title="O">⟳ Orbit on</button><button id="resetView" title="V">Reset view</button></div>
+  <div class="row"><label for="orbitSec">Once round in</label><input type="range" id="orbitSec" min="15" max="180" step="5" value="60"><span id="orbitSecV">60 s</span></div>
+  <div class="row"><label for="camH">Height</label><input type="range" id="camH" min="-10" max="45" step="1" value="6"><span id="camHV">6°</span></div>
+  <div class="sub">Drag to turn round her (the orbit carries on from there); wheel or pinch to get closer.</div>
+
+  <h2>Scene</h2>
+  <div class="row"><label><input type="checkbox" id="kids" checked> Children on the doorsteps</label></div>
+  <div class="row"><label><input type="checkbox" id="hudOn"> Show the tune name on screen</label></div>
+  <div class="row"><button id="tDisc">Notice on/off</button></div>
+
+  <h2>Record</h2>
+  <div class="row"><button id="rec" class="rec grow" title="Start / stop a clip (K)">● Record clip</button><button id="recAll" class="rec grow" title="Goes back to the start of the cycle, records one whole cycle with its sound, then stops by itself">● Record whole cycle</button></div>
+  <div class="row"><label for="fps">Frame rate</label><select id="fps"><option>30</option><option selected>60</option></select></div>
+  <div class="sub" id="recInfo">The movie (H.264 MP4 with AAC sound) is made in the browser at the size of the window and downloaded when it stops.</div>
+
+  <h2>About</h2>
+  <div class="sub">
+    <a href="CT81.A5.Klezmer.html" target="_blank">Read me</a> ·
+    <a href="ISSUES.html" target="_blank">Issues</a> ·
+    <a href="LICENSES.html" target="_blank">Licences</a> ·
+    <a href="research/INDEX.html" target="_blank">Research</a><br>
+    Keys: <span class="kbd">H</span> controls <span class="kbd">Space</span> pause <span class="kbd">R</span> from the start <span class="kbd">M</span> sound <span class="kbd">O</span> orbit <span class="kbd">V</span> reset view <span class="kbd">K</span> record clip
+  </div>
+</div>
+
+<div id="copy">© 2026 Michael Wahrman. All rights reserved.</div>
+<div id="toast"></div>
+
+<script src="lib/three.r186.min.js"></script>
+<script src="lib/mp4-muxer.5.2.1.js"></script>
+<script src="lib/ct68_carolers.js"></script>
+<script src="rec.js"></script>
+<script src="music.js"></script>
+<script src="violin.js"></script>
+<script src="scene.js"></script>
+<script src="dolls.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
